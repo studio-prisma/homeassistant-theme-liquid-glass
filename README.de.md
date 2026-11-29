@@ -112,15 +112,27 @@ frontend:
   themes: !include_dir_merge_named themes/
 ```
 
-### Schritt 2 — Hintergrundbilder einrichten (einmalig)
-
-1. Ordner anlegen: `/config/www/liquid_glass/`
-2. Alle vier PNGs aus [`docs/assets/backgrounds/`](docs/assets/backgrounds/) reinkopieren
-3. Entwicklerwerkzeuge → YAML → **Themes neu laden**
-
-### Schritt 3 — Aktivieren
+### Schritt 2 — Aktivieren
 
 **Profil → Theme → Liquid Glass** (Standard-Empfehlung).
+
+Die Standard-Hintergründe stecken seit v1.6.0 in der Theme-Datei. Nach `/config/www/` muss nichts kopiert werden.
+
+### Hintergründe Night und Calm (optional)
+
+`night.png` und `calm.png` sind nicht eingebettet. Wer eins davon nutzen will, kopiert es aus [`docs/assets/backgrounds/`](docs/assets/backgrounds/) nach `/config/www/liquid_glass/` und setzt es im Dashboard:
+
+```yaml
+title: Home
+theme: Liquid Glass
+background: 'center / cover no-repeat url("/local/liquid_glass/night.png") fixed'
+```
+
+Home Assistant liefert alles in `/config/www/` unter `/local/` ohne Anmeldung aus. Deshalb nur Bilder ablegen, die ein Dashboard wirklich nutzt. Ungenutzte Dateien dort meldet zum Beispiel Spook als öffentlich abrufbar.
+
+### Update von 1.5.x
+
+Das Theme liest `/config/www/liquid_glass/aurora.png` und `dawn.png` nicht mehr. Nach dem Update diese beiden Dateien löschen, oder den ganzen Ordner, wenn kein Dashboard `night.png` oder `calm.png` verwendet.
 
 ## Auto-Switch-Blueprint (1-Klick-Install)
 
@@ -297,7 +309,7 @@ Sollten sie — seit v1.4.0 wird der volle Glas-Effekt global angewendet. Falls 
 
 ### Muss ich YAML editieren, um das Theme zu nutzen?
 
-Nein. Der einzige manuelle Schritt ist, die vier Hintergrund-PNGs in `/config/www/liquid_glass/` zu kopieren (einmaliges Setup). Alles andere funktioniert automatisch.
+Nein. Seit v1.6.0 gibt es keinen manuellen Schritt mehr, die Standard-Hintergründe sind in die Theme-Datei eingebettet. Alles andere funktioniert automatisch.
 
 ### Welche Dashboard-Karten sind in den Screenshots zu sehen?
 
@@ -305,11 +317,11 @@ Standard- + populäre Community-Karten: Lovelace-Tile, [Mushroom](https://github
 
 ### Was ist in `themes/liquid_glass.yaml`?
 
-Eine ~1250-zeilige YAML-Datei mit sechs Theme-Varianten. Du musst sie nicht öffnen oder editieren — HACS installiert sie, HA lädt sie automatisch.
+Eine YAML-Datei mit sieben Theme-Varianten und den zwei eingebetteten Standard-Hintergründen. Du musst sie nicht öffnen oder editieren — HACS installiert sie, HA lädt sie automatisch.
 
 ### Kann ich ein eigenes Hintergrundbild ohne PNG-Kopie nutzen?
 
-Ja. Die vier PNGs in `/config/www/liquid_glass/` sind Defaults; pro Dashboard kann `background:` auf jede URL gesetzt werden — lokal oder remote:
+Ja. Die eingebetteten Hintergründe sind Defaults; pro Dashboard kann `background:` auf jede URL gesetzt werden — lokal oder remote:
 
 ```yaml
 title: Home
@@ -317,11 +329,11 @@ theme: Liquid Glass
 background: 'center / cover no-repeat url("https://example.com/mein-hintergrund.jpg") fixed'
 ```
 
-Für lokale Hosting ohne `liquid_glass/`-Ordner: PNG/JPG nach `/config/www/` ablegen und via `url("/local/dein-file.png")` referenzieren. Ziel: 1920×1200+, niedriger Kontrast, ≤500 KB.
+Lokal: PNG/JPG nach `/config/www/` ablegen und via `url("/local/dein-file.png")` referenzieren. Ziel: 1920×1200+, niedriger Kontrast, ≤500 KB. Dateien dort sind ohne Anmeldung abrufbar, also nur Bilder ablegen, die öffentlich sein dürfen.
 
-### Warum werden die Hintergründe nicht automatisch installiert?
+### Warum sind die Hintergründe eingebettet statt als Dateien ausgeliefert?
 
-HACS kann Theme-YAML ausliefern, aber nicht in `/config/www/` schreiben. Lovelace referenziert Bilder per URL-Pfad — die vier PNGs müssen also einmalig in den `www/`-Ordner deiner Config.
+HACS kann Theme-YAML ausliefern, aber nicht in `/config/www/` schreiben. Bis v1.5.x hieß das: von Hand kopieren, und die Dateien lagen in einem Ordner, den Home Assistant ohne Anmeldung ausliefert. Seit v1.6.0 stecken die zwei Standard-Hintergründe als WebP-Data-URIs in der Theme-Datei (zusammen etwa 55 KB), ein HACS-Update bringt sie also mit. Nach einer Änderung an einem Quell-PNG erzeugt `tools/embed_backgrounds.py` sie neu.
 
 ### Etwas sieht falsch aus / Kontrast stimmt nicht / ein Popup ist Weiß-auf-Weiß
 
