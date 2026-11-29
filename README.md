@@ -8,7 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Deutsch](https://img.shields.io/badge/Lang-Deutsch-lightgrey.svg)](README.de.md)
 
-A premium glass-morphism theme for Home Assistant — translucent surfaces, layered blur, soft accents, refined dark UI. Six variants in one file.
+A premium glass-morphism theme for Home Assistant — translucent surfaces, layered blur, soft accents, refined dark UI. Seven variants in one file.
 
 > Maintained by **studio-prisma**.
 
@@ -56,7 +56,7 @@ Pick in **Profile → Theme** or per dashboard via `theme: Liquid Glass Compact`
 - **Form field & dropdown styling** — language picker, search fields, selects, alarm-code input, time pickers, tooltips, dialog popovers all render correctly in dark mode via HA's dark token system (`modes:` block triggers `darkSemanticColorStyles` + `<meta color-scheme=dark>` injection — see [Architecture](#architecture--token-layers))
 - Sidebar refinement, Mushroom & Bubble card tokens
 - **Global `card-mod-card` rule** (v1.4.0+) — every card gets the full glass-morphism look automatically; no per-card snippet needed
-- **Background Pack** — four PNGs (Aurora, Dawn, Night, Calm)
+- **Background Pack** — Aurora and Dawn embedded in the theme (nothing to copy), Night and Calm as optional PNGs
 
 ## What you get out of the box
 
@@ -113,32 +113,26 @@ frontend:
   themes: !include_dir_merge_named themes/
 ```
 
-### Step 2 — Background images (one-time setup)
-
-1. Create folder: `/config/www/liquid_glass/`
-2. Download all four PNGs from [`docs/assets/backgrounds/`](docs/assets/backgrounds/) into the new folder:
-   - `aurora.png` (default for Liquid Glass, Compact, Floorplan, Auto)
-   - `dawn.png` (Light only, Sunset)
-   - `night.png` (alternative)
-   - `calm.png` (alternative)
-3. Reload themes: Developer Tools → YAML → **Reload Themes**
-
-Missing files → fallback to solid background color.
-
-### Step 3 — Activate
+### Step 2 — Activate
 
 **Profile → Theme** → **Liquid Glass** (recommended default).
 
+The default backgrounds are embedded in the theme file (since v1.6.0), so there is nothing to copy into `/config/www/`. Upgrading from an earlier version? See [Upgrading from 1.5.x](#upgrading-from-15x).
+
 ## Background Pack
 
-| File | Style | Default for |
+| File | Style | Used by |
 |---|---|---|
-| `aurora.png` | Deep blue ambient | Liquid Glass, Compact, Floorplan, Auto |
-| `dawn.png` | Pastel sunrise | Light only, Sunset |
-| `night.png` | Indigo + moon + stars | alternative |
-| `calm.png` | Minimal teal waves | alternative |
+| `aurora.png` | Deep blue ambient | Liquid Glass, Auto, Lite (embedded) |
+| `dawn.png` | Pastel sunrise | Light only, Sunset (embedded) |
+| `night.png` | Indigo + moon + stars | optional, see below |
+| `calm.png` | Minimal teal waves | optional, see below |
+
+Compact and Floorplan use a solid background color.
 
 ### Switch backgrounds per dashboard
+
+`night.png` and `calm.png` are not embedded. To use one, copy it from [`docs/assets/backgrounds/`](docs/assets/backgrounds/) into `/config/www/liquid_glass/` and set it on the dashboard:
 
 ```yaml
 title: Home
@@ -148,9 +142,15 @@ views:
   - title: Overview
 ```
 
+Home Assistant serves everything in `/config/www/` under `/local/` without login. Only copy the images a dashboard actually uses: unused files there are reported by tools such as Spook as publicly downloadable.
+
+### Upgrading from 1.5.x
+
+The theme no longer reads `/config/www/liquid_glass/aurora.png` or `dawn.png`. After updating, delete those two files, or the whole folder if no dashboard references `night.png` or `calm.png`.
+
 ### Bring your own image
 
-Any 1920×1200+ PNG/JPG. Drop into `/config/www/liquid_glass/` and reference via dashboard background.
+Any 1920×1200+ PNG/JPG. Drop into `/config/www/` and reference via dashboard background, as above.
 
 **Free sources:**
 - [Unsplash](https://unsplash.com/), [Pexels](https://pexels.com/), [Pixabay](https://pixabay.com/)
@@ -337,7 +337,7 @@ They should — since v1.4.0 the full glass effect is applied globally. If you d
 
 ### Do I need to edit any YAML to use the theme?
 
-No. The only manual step is copying the four background PNGs into `/config/www/liquid_glass/` (a one-time setup — see [Installation](#installation)). Everything else (theme variants, per-domain status colors, dark token coverage, energy dashboard styling) works automatically once you select the theme.
+No. Since v1.6.0 there is no manual step at all: the default backgrounds are embedded in the theme file. Everything else (theme variants, per-domain status colors, dark token coverage, energy dashboard styling) works automatically once you select the theme.
 
 ### What dashboard cards are shown in the screenshots?
 
@@ -345,11 +345,11 @@ Stock + popular community cards: standard Lovelace tile cards, [Mushroom](https:
 
 ### What's inside `themes/liquid_glass.yaml`?
 
-A ~1250-line YAML file with six theme variants. You don't need to open or edit it — HACS installs it, HA loads it automatically. If you want to tweak colors, see [Customization](#customization) above.
+A YAML file with seven theme variants and the two embedded default backgrounds. You don't need to open or edit it — HACS installs it, HA loads it automatically. If you want to tweak colors, see [Customization](#customization) above.
 
 ### Can I use my own background image without copying PNGs?
 
-Yes. The four background PNGs in `/config/www/liquid_glass/` are defaults; you can override per dashboard by setting `background:` to any URL — local or remote:
+Yes. The embedded backgrounds are defaults; you can override per dashboard by setting `background:` to any URL — local or remote:
 
 ```yaml
 title: Home
@@ -357,11 +357,11 @@ theme: Liquid Glass
 background: 'center / cover no-repeat url("https://example.com/my-background.jpg") fixed'
 ```
 
-If you prefer to host locally without using `liquid_glass/`, drop any PNG/JPG into `/config/www/` and reference via `url("/local/your-file.png")`. Aim for 1920×1200+ resolution, low contrast, ≤500 KB.
+To host locally, drop any PNG/JPG into `/config/www/` and reference via `url("/local/your-file.png")`. Aim for 1920×1200+ resolution, low contrast, ≤500 KB. Files there are public (no login), so only put images there that you are fine sharing.
 
-### Why aren't the backgrounds installed automatically?
+### Why are the backgrounds embedded instead of shipped as files?
 
-HACS can deliver theme YAML, but it cannot write into `/config/www/`. Lovelace references background images by URL path (e.g. `/local/liquid_glass/aurora.png`), so the four PNGs need to live in your config's `www/` folder. The one-time copy step is unavoidable — but it's literally drag-and-drop.
+HACS can deliver theme YAML, but it cannot write into `/config/www/`. Up to v1.5.x that meant a manual copy step, and the copied files sat in a folder Home Assistant serves without login. Since v1.6.0 the two default backgrounds are part of the theme file as WebP data URIs (about 55 KB together), so a HACS update delivers them. Maintainers regenerate them with `tools/embed_backgrounds.py` after changing a source PNG.
 
 ### Something looks wrong / contrast is off / a popup is white-on-white
 
