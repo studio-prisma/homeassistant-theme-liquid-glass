@@ -7,7 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-11-29
+
+### Added
+- `tools/embed_backgrounds.py` regenerates the embedded backgrounds from `docs/assets/backgrounds/*.png` (`uv run --with pillow python tools/embed_backgrounds.py`). It rewrites only the two anchor lines, so it can be re-run after a source PNG changes.
+
 ### Changed
+- **Default backgrounds are embedded in the theme file — no more copying into `/config/www/`.** `aurora` and `dawn` ship as WebP data URIs (1920×1200, quality 90, about 23 KB and 32 KB as base64) instead of `url("/local/liquid_glass/*.png")`. HACS now delivers everything; the manual install step is gone. Reason: HACS cannot write into `/config/www/`, and that folder is served under `/local/` without login. Users who copied all four PNGs as instructed ended up with unused public files (`calm.png`, `night.png`), which Spook reports as a repair. Each background is defined once as a YAML anchor (`&lg_bg_aurora`, `&lg_bg_dawn`) and reused by the other variants, so the file stores each image once. Home Assistant expands the aliases when it sends themes to the frontend: the theme payload per connection grows from about 72 KB to about 206 KB. Quality 82 was tested and rejected because it showed blocking in the dark gradients; AVIF was rejected for older wall tablets.
+- **README, README.de and info.md:** install step "Background images" removed, new "Upgrading from 1.5.x" note (delete `aurora.png` and `dawn.png` from `/config/www/liquid_glass/`), `night.png` and `calm.png` documented as optional with a note that `/config/www/` is public. Corrected two stale facts on the way: the variant count is seven, not six, and Compact and Floorplan never used `aurora.png` (they have a solid background).
 - CI: all GitHub actions pinned to commit SHAs instead of tags (security workflow v1.2.0).
 - **"Tested With" refreshed** to Core 2026.8.1 / Frontend 20260729.6 / Supervisor 2026.07.5 / OS 18.2 in README, README.de and info.md — the previous entry still named Core 2026.5.0. Added a note asking reporters for the frontend build number alongside the Core version, because component styling can differ between frontend builds shipping with the same Core release, which is what made [#5](https://github.com/studio-prisma/homeassistant-theme-liquid-glass/issues/5) hard to pin down.
 
@@ -360,7 +367,8 @@ All values present in every dark variant (Liquid Glass, Compact, Sunset, Floorpl
 ### Added
 - Initial public release of Liquid Glass Theme
 
-[Unreleased]: https://github.com/studio-prisma/homeassistant-theme-liquid-glass/compare/v1.5.1...HEAD
+[Unreleased]: https://github.com/studio-prisma/homeassistant-theme-liquid-glass/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/studio-prisma/homeassistant-theme-liquid-glass/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/studio-prisma/homeassistant-theme-liquid-glass/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/studio-prisma/homeassistant-theme-liquid-glass/compare/v1.5.0-rc.1...v1.5.0
 [1.5.0-rc.1]: https://github.com/studio-prisma/homeassistant-theme-liquid-glass/compare/v1.4.0...v1.5.0-rc.1
