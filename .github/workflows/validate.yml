@@ -29,7 +29,7 @@ jobs:
   # Zentraler Security-Scan: gitleaks, TruffleHog, Trivy, Semgrep (alle blockierend).
   # Semgrep blockiert nur neue Funde. Version: Commit des Release-Tags, siehe Kommentar.
   security:
-    uses: studio-prisma/github-config-security-workflow/.github/workflows/security.yml@2a6e60b71951334b84bb1982a0f319d94fb6aff4 # v1.2.0
+    uses: studio-prisma/github-config-security-workflow/.github/workflows/security.yml@780e3012406a3997f465b04dad9fc52a3a82e5bd # v1.2.1
     with:
       semgrep-rules: "p/security-audit"
     secrets:
