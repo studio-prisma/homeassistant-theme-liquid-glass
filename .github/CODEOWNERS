@@ -1,0 +1,15 @@
+# Review routing for the paths that decide what runs in CI and what an AI agent
+# is told to do. A change here can alter the pipeline or plant instructions, so
+# it must never ride along unnoticed in a larger pull request.
+#
+# Replace the owner when the repository lives under another account.
+# Paths that do not exist in a repository are harmless.
+
+/.github/     @studio-prisma
+
+# Agent configuration: instructions, permissions, tool servers.
+/CLAUDE.md    @studio-prisma
+/AGENTS.md    @studio-prisma
+/.claude/     @studio-prisma
+/.cursor/     @studio-prisma
+/.mcp.json    @studio-prisma
