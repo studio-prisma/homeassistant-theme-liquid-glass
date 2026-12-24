@@ -20,17 +20,52 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: HACS Action
         uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa # main
         with:
           category: theme
 
+  workflow-lint:
+    name: Workflow lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history: the dependency check compares against the base commit.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: actionlint
+        uses: studio-prisma/github-config-security-workflow/.github/actions/actionlint@e34afd8bd4a00646943ff6f81165ad0851ddcee0 # v1.4.0
+
+      # Three more checks from the central repository. They only report until
+      # `enforce: "true"` is set on the step.
+      - name: zizmor
+        if: ${{ !cancelled() }}
+        uses: studio-prisma/github-config-security-workflow/.github/actions/zizmor@e34afd8bd4a00646943ff6f81165ad0851ddcee0 # v1.4.0
+
+      - name: Invisible characters
+        if: ${{ !cancelled() }}
+        uses: studio-prisma/github-config-security-workflow/.github/actions/invisible-chars@e34afd8bd4a00646943ff6f81165ad0851ddcee0 # v1.4.0
+
+      - name: New dependencies
+        if: ${{ !cancelled() }}
+        uses: studio-prisma/github-config-security-workflow/.github/actions/new-deps@e34afd8bd4a00646943ff6f81165ad0851ddcee0 # v1.4.0
+
   # Zentraler Security-Scan: gitleaks, TruffleHog, Trivy, Semgrep (alle blockierend).
   # Semgrep blockiert nur neue Funde. Version: Commit des Release-Tags, siehe Kommentar.
   security:
-    uses: studio-prisma/github-config-security-workflow/.github/workflows/security.yml@2a6e60b71951334b84bb1982a0f319d94fb6aff4 # v1.2.0
+    uses: studio-prisma/github-config-security-workflow/.github/workflows/security.yml@e34afd8bd4a00646943ff6f81165ad0851ddcee0 # v1.4.0
+    # security-events: write for the upload of full-scan results to code scanning.
+    permissions:
+      contents: read
+      security-events: write
     with:
+      sarif-upload: true
       semgrep-rules: "p/security-audit"
     secrets:
       identity-pattern: ${{ secrets.IDENTITY_PATTERN }}
@@ -41,7 +76,7 @@ jobs:
   gate:
     name: Gate
     runs-on: ubuntu-latest
-    needs: [hacs, security]
+    needs: [hacs, security, workflow-lint]
     if: always()
     steps:
       - name: Fail unless every job succeeded
