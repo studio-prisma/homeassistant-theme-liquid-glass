@@ -40,26 +40,26 @@ jobs:
           persist-credentials: false
 
       - name: actionlint
-        uses: studio-prisma/github-config-security-workflow/.github/actions/actionlint@e34afd8bd4a00646943ff6f81165ad0851ddcee0 # v1.4.0
+        uses: studio-prisma/github-config-security-workflow/.github/actions/actionlint@a0dc875b46b9583f4001ed94a7963e34feb9c127 # v1.4.1
 
       # Three more checks from the central repository. They only report until
       # `enforce: "true"` is set on the step.
       - name: zizmor
         if: ${{ !cancelled() }}
-        uses: studio-prisma/github-config-security-workflow/.github/actions/zizmor@e34afd8bd4a00646943ff6f81165ad0851ddcee0 # v1.4.0
+        uses: studio-prisma/github-config-security-workflow/.github/actions/zizmor@a0dc875b46b9583f4001ed94a7963e34feb9c127 # v1.4.1
 
       - name: Invisible characters
         if: ${{ !cancelled() }}
-        uses: studio-prisma/github-config-security-workflow/.github/actions/invisible-chars@e34afd8bd4a00646943ff6f81165ad0851ddcee0 # v1.4.0
+        uses: studio-prisma/github-config-security-workflow/.github/actions/invisible-chars@a0dc875b46b9583f4001ed94a7963e34feb9c127 # v1.4.1
 
       - name: New dependencies
         if: ${{ !cancelled() }}
-        uses: studio-prisma/github-config-security-workflow/.github/actions/new-deps@e34afd8bd4a00646943ff6f81165ad0851ddcee0 # v1.4.0
+        uses: studio-prisma/github-config-security-workflow/.github/actions/new-deps@a0dc875b46b9583f4001ed94a7963e34feb9c127 # v1.4.1
 
   # Zentraler Security-Scan: gitleaks, TruffleHog, Trivy, Semgrep (alle blockierend).
   # Semgrep blockiert nur neue Funde. Version: Commit des Release-Tags, siehe Kommentar.
   security:
-    uses: studio-prisma/github-config-security-workflow/.github/workflows/security.yml@e34afd8bd4a00646943ff6f81165ad0851ddcee0 # v1.4.0
+    uses: studio-prisma/github-config-security-workflow/.github/workflows/security.yml@a0dc875b46b9583f4001ed94a7963e34feb9c127 # v1.4.1
     # security-events: write for the upload of full-scan results to code scanning.
     permissions:
       contents: read
