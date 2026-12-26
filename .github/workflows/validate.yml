@@ -40,32 +40,32 @@ jobs:
           persist-credentials: false
 
       - name: actionlint
-        uses: studio-prisma/github-config-security-workflow/.github/actions/actionlint@2bd1da09aab8ff1b1575a056b1c92637ab312034 # v1.5.0
+        uses: studio-prisma/github-config-security-workflow/.github/actions/actionlint@7066ce251f8ab46feca9e81763affbe39ca6367c # v1.5.1
 
       # Three more checks from the central repository. With `enforce: "true"` a
       # finding fails the step.
       - name: zizmor
         if: ${{ !cancelled() }}
-        uses: studio-prisma/github-config-security-workflow/.github/actions/zizmor@2bd1da09aab8ff1b1575a056b1c92637ab312034 # v1.5.0
+        uses: studio-prisma/github-config-security-workflow/.github/actions/zizmor@7066ce251f8ab46feca9e81763affbe39ca6367c # v1.5.1
         with:
           enforce: "true"
 
       - name: Invisible characters
         if: ${{ !cancelled() }}
-        uses: studio-prisma/github-config-security-workflow/.github/actions/invisible-chars@2bd1da09aab8ff1b1575a056b1c92637ab312034 # v1.5.0
+        uses: studio-prisma/github-config-security-workflow/.github/actions/invisible-chars@7066ce251f8ab46feca9e81763affbe39ca6367c # v1.5.1
         with:
           enforce: "true"
 
       - name: New dependencies
         if: ${{ !cancelled() }}
-        uses: studio-prisma/github-config-security-workflow/.github/actions/new-deps@2bd1da09aab8ff1b1575a056b1c92637ab312034 # v1.5.0
+        uses: studio-prisma/github-config-security-workflow/.github/actions/new-deps@7066ce251f8ab46feca9e81763affbe39ca6367c # v1.5.1
         with:
           enforce: "true"
 
   # Zentraler Security-Scan: gitleaks, TruffleHog, Trivy, Semgrep (alle blockierend).
   # Semgrep blocks new findings and every finding of a full scan. Version: commit of the release tag, see comment.
   security:
-    uses: studio-prisma/github-config-security-workflow/.github/workflows/security.yml@2bd1da09aab8ff1b1575a056b1c92637ab312034 # v1.5.0
+    uses: studio-prisma/github-config-security-workflow/.github/workflows/security.yml@7066ce251f8ab46feca9e81763affbe39ca6367c # v1.5.1
     # security-events: write for the upload of full-scan results to code scanning.
     permissions:
       contents: read
