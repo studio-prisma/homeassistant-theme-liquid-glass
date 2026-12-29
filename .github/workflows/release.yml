@@ -68,11 +68,25 @@ jobs:
             echo 'RELEASE_NOTES_EOF'
           } >> "$GITHUB_OUTPUT"
 
+      # Draft first, publish last: a published release cannot take files any more once
+      # immutable releases are on. A draft left behind by a failed run is completed
+      # instead of duplicated. No third-party action: the gh CLI does it.
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
-        with:
-          tag_name: ${{ steps.tag.outputs.name }}
-          name: ${{ steps.tag.outputs.name }}
-          body: ${{ steps.changelog.outputs.notes }}
-          draft: false
-          prerelease: false
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.tag.outputs.name }}
+          NOTES: ${{ steps.changelog.outputs.notes }}
+        run: |
+          set -euo pipefail
+          state="$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || echo missing)"
+          if [[ "$state" == "false" ]]; then
+            echo "::notice::Release $TAG is already published and is left unchanged."
+            exit 0
+          fi
+          if [[ "$state" == "missing" ]]; then
+            args=(--draft --verify-tag --title "$TAG" --notes "$NOTES")
+            if [[ "$TAG" == *-* ]]; then args+=(--prerelease); fi
+            gh release create "$TAG" "${args[@]}"
+          fi
+          gh release edit "$TAG" --draft=false
